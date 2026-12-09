@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import confetti from "canvas-confetti";
 import {
@@ -67,6 +67,23 @@ function LetterSequence() {
     if (Math.abs(distance) > 35) moveLine(distance > 0 ? 1 : -1);
     touchStart.current = null;
   }
+
+  useEffect(() => {
+    function lockPageScroll(event) {
+      if (event.deltaY <= 0 || isComplete) return;
+      const section = document.getElementById("wishes");
+      if (!section) return;
+      const bounds = section.getBoundingClientRect();
+      const sectionIsPinned = bounds.top <= 80 && bounds.bottom >= window.innerHeight - 80;
+      if (!sectionIsPinned) return;
+      event.preventDefault();
+      event.stopPropagation();
+      moveLine(1);
+    }
+
+    window.addEventListener("wheel", lockPageScroll, { passive: false, capture: true });
+    return () => window.removeEventListener("wheel", lockPageScroll, true);
+  }, [activeLine, isComplete]);
 
   return (
     <div className={`letter-sequence ${isComplete ? "is-complete" : "is-locked"}`}
