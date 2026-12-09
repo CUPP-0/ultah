@@ -73,6 +73,7 @@ function LetterSequence() {
       onWheel={handleWheel}
       onTouchStart={(event) => { touchStart.current = event.touches[0].clientY; }}
       onTouchEnd={handleTouchEnd}>
+      <div className="letter-top"><span>✳ A LETTER FOR YOU</span><Heart size={19} /></div>
       <div className="letter-step-count">{String(activeLine + 1).padStart(2, "0")} <span>/ {String(letterLines.length).padStart(2, "0")}</span></div>
       <div className="letter-stage" aria-live="polite">
         <AnimatePresence mode="wait">
@@ -91,6 +92,7 @@ function LetterSequence() {
       <span className="letter-scroll-hint">
         {isComplete ? "MESSAGE COMPLETE — SCROLL TO CONTINUE ↓" : "SCROLL DOWN — ONE LINE AT A TIME ↓"}
       </span>
+      <div className="letter-sign"><span>with love,</span><strong>Someone who cares about you.</strong><Heart size={17} fill="currentColor" /></div>
     </div>
   );
 }
