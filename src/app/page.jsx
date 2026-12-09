@@ -62,14 +62,27 @@ function LetterSequence() {
 
   useEffect(() => {
     function lockPageScroll(event) {
-      if (event.deltaY <= 0 || isComplete) return;
+      if (isComplete || event.deltaY <= 0) return;
+
       const section = document.getElementById("wishes");
       if (!section) return;
+
       const bounds = section.getBoundingClientRect();
-      const sectionIsActive = bounds.top <= 2 && bounds.bottom >= window.innerHeight - 2;
-      if (!sectionIsActive) return;
+      // Mulai mengunci saat section surat memasuki area tengah layar,
+      // lalu rapatkan posisinya ke atas agar tidak bisa terlewat.
+      const sectionIsEngaged =
+        bounds.top <= window.innerHeight * 0.45 &&
+        bounds.bottom >= window.innerHeight * 0.55;
+
+      if (!sectionIsEngaged) return;
+
       event.preventDefault();
       event.stopImmediatePropagation();
+
+      if (Math.abs(bounds.top) > 1) {
+        window.scrollTo({ top: window.scrollY + bounds.top, behavior: "auto" });
+      }
+
       moveLine(1);
     }
 
