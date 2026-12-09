@@ -71,8 +71,7 @@ function LetterSequence() {
       // Mulai mengunci saat section surat memasuki area tengah layar,
       // lalu rapatkan posisinya ke atas agar tidak bisa terlewat.
       const sectionIsEngaged =
-        bounds.top <= window.innerHeight * 0.45 &&
-        bounds.bottom >= window.innerHeight * 0.55;
+        bounds.top < window.innerHeight && bounds.bottom > 0;
 
       if (!sectionIsEngaged) return;
 
