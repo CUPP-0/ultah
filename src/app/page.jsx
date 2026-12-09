@@ -40,6 +40,7 @@ function LetterSequence() {
   const [activeLine, setActiveLine] = useState(0);
   const locked = useRef(false);
   const touchStart = useRef(null);
+  const isComplete = activeLine === letterLines.length - 1;
 
   function moveLine(direction) {
     if (locked.current) return;
@@ -47,13 +48,16 @@ function LetterSequence() {
     if (next < 0 || next >= letterLines.length) return;
     locked.current = true;
     setActiveLine(next);
-    window.setTimeout(() => { locked.current = false; }, 720);
+    window.setTimeout(() => { locked.current = false; }, 650);
   }
 
   function handleWheel(event) {
-    if ((event.deltaY > 0 && activeLine < letterLines.length - 1) || (event.deltaY < 0 && activeLine > 0)) {
+    if (event.deltaY > 0 && !isComplete) {
       event.preventDefault();
-      moveLine(event.deltaY > 0 ? 1 : -1);
+      moveLine(1);
+    } else if (event.deltaY < 0 && activeLine > 0) {
+      event.preventDefault();
+      moveLine(-1);
     }
   }
 
@@ -65,17 +69,18 @@ function LetterSequence() {
   }
 
   return (
-    <div className="letter-sequence" onWheel={handleWheel}
+    <div className={`letter-sequence ${isComplete ? "is-complete" : "is-locked"}`}
+      onWheel={handleWheel}
       onTouchStart={(event) => { touchStart.current = event.touches[0].clientY; }}
       onTouchEnd={handleTouchEnd}>
       <div className="letter-step-count">{String(activeLine + 1).padStart(2, "0")} <span>/ {String(letterLines.length).padStart(2, "0")}</span></div>
       <div className="letter-stage" aria-live="polite">
         <AnimatePresence mode="wait">
           <motion.p key={activeLine} className={activeLine === letterLines.length - 1 ? "letter-last" : ""}
-            initial={{ opacity: 0, y: 35, filter: "blur(5px)" }}
+            initial={{ opacity: 0, y: 55, filter: "blur(8px)" }}
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            exit={{ opacity: 0, y: -25, filter: "blur(4px)" }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}>
+            exit={{ opacity: 0, y: -45, filter: "blur(6px)" }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
             {letterLines[activeLine]}
           </motion.p>
         </AnimatePresence>
@@ -83,7 +88,9 @@ function LetterSequence() {
       <div className="letter-progress" aria-hidden="true">
         {letterLines.map((_, index) => <span key={index} className={index <= activeLine ? "active" : ""} />)}
       </div>
-      <span className="letter-scroll-hint">{activeLine === letterLines.length - 1 ? "YOU'VE READ IT ALL ♡" : "SCROLL DOWN FOR THE NEXT LINE ↓"}</span>
+      <span className="letter-scroll-hint">
+        {isComplete ? "MESSAGE COMPLETE — SCROLL TO CONTINUE ↓" : "SCROLL DOWN — ONE LINE AT A TIME ↓"}
+      </span>
     </div>
   );
 }
