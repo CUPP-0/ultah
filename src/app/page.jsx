@@ -24,15 +24,17 @@ const memories = [
 
 
 const letterLines = [
-  "Selamat ulang tahun! Hari ini adalah hari spesial, dan aku berharap kamu bisa merasakan betapa berharganya dirimu.",
+  "Selamat ulang tahun, ya.",
+  "Hari ini adalah hari spesialmu.",
+  "Aku harap kamu selalu bahagia.",
   "Terima kasih sudah menjadi dirimu sendiri.",
-  "Terima kasih untuk setiap cerita, tawa, dan momen kecil yang tanpa sadar menjadi kenangan berharga.",
-  "Semoga di umur yang baru ini, hal-hal baik semakin dekat denganmu.",
-  "Semoga sehat selalu, dimudahkan setiap langkahnya, dan dikelilingi orang-orang tulus.",
-  "Semoga semua impian yang kamu simpan satu per satu bisa terwujud.",
-  "Kalau suatu hari terasa berat, semoga kamu selalu ingat bahwa kamu sudah sejauh ini.",
-  "Jangan lupa bahagia, jangan terlalu keras pada diri sendiri, dan teruslah bersinar dengan caramu sendiri.",
-  "You deserve all the beautiful things in this world.",
+  "Terima kasih untuk semua cerita dan tawa.",
+  "Semoga sehat selalu dan panjang umur.",
+  "Semoga semua urusanmu dimudahkan.",
+  "Semoga impianmu satu per satu terwujud.",
+  "Jangan terlalu keras pada dirimu sendiri.",
+  "Tetap jadi seseorang yang selalu bersinar.",
+  "You deserve all the beautiful things.",
   "Happy birthday! ♡",
 ];
 
@@ -51,16 +53,6 @@ function LetterSequence() {
     window.setTimeout(() => { locked.current = false; }, 650);
   }
 
-  function handleWheel(event) {
-    if (event.deltaY > 0 && !isComplete) {
-      event.preventDefault();
-      moveLine(1);
-    } else if (event.deltaY < 0 && activeLine > 0) {
-      event.preventDefault();
-      moveLine(-1);
-    }
-  }
-
   function handleTouchEnd(event) {
     if (touchStart.current === null) return;
     const distance = touchStart.current - event.changedTouches[0].clientY;
@@ -74,10 +66,10 @@ function LetterSequence() {
       const section = document.getElementById("wishes");
       if (!section) return;
       const bounds = section.getBoundingClientRect();
-      const sectionIsPinned = bounds.top <= 80 && bounds.bottom >= window.innerHeight - 80;
-      if (!sectionIsPinned) return;
+      const sectionIsActive = bounds.top <= 2 && bounds.bottom >= window.innerHeight - 2;
+      if (!sectionIsActive) return;
       event.preventDefault();
-      event.stopPropagation();
+      event.stopImmediatePropagation();
       moveLine(1);
     }
 
@@ -87,7 +79,6 @@ function LetterSequence() {
 
   return (
     <div className={`letter-sequence ${isComplete ? "is-complete" : "is-locked"}`}
-      onWheel={handleWheel}
       onTouchStart={(event) => { touchStart.current = event.touches[0].clientY; }}
       onTouchEnd={handleTouchEnd}>
       <div className="letter-top"><span>✳ A LETTER FOR YOU</span><Heart size={19} /></div>
@@ -176,8 +167,7 @@ export default function BirthdayPage() {
           <p>Not everything can be captured in a photograph. Some things are better said from the heart.</p>
         </motion.div>
         <motion.article className="letter" variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-          <div className="letter-top"><span>✳ A LETTER FOR YOU</span><Heart size={19} /></div>
-          <LetterSequence />\n          <div className="letter-sign"><span>with love,</span><strong>Someone who cares about you.</strong><Heart size={17} fill="currentColor" /></div>
+          <LetterSequence />
           <span className="letter-stamp">FOR<br />YOU</span>
         </motion.article>
       </section>
