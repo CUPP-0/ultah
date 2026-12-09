@@ -41,6 +41,7 @@ const letterLines = [
 function LetterSequence() {
   const [activeLine, setActiveLine] = useState(0);
   const locked = useRef(false);
+  const boundaryLocked = useRef(false);
   const touchStart = useRef(null);
   const isComplete = activeLine === letterLines.length - 1;
 
@@ -74,21 +75,33 @@ function LetterSequence() {
       if (!sectionIsEngaged) return;
 
       const direction = event.deltaY > 0 ? 1 : -1;
-      const canMoveDown = direction > 0 && activeLine < letterLines.length - 1;
-      const canMoveUp = direction < 0 && activeLine > 0;
+      const isLastLine = activeLine === letterLines.length - 1;
+      const isFirstLine = activeLine === 0;
+      const atBoundary = (direction > 0 && isLastLine) || (direction < 0 && isFirstLine);
 
-      // Di baris pertama/terakhir, lepaskan scroll agar halaman bisa
-      // berpindah ke section sebelumnya/berikutnya secara normal.
-      if (!canMoveDown && !canMoveUp) return;
+      // Jangan mengandalkan native scroll chaining: wishes memakai overflow:hidden
+      // dan overscroll-behavior:none, jadi pindah section dilakukan secara eksplisit.
+      if (atBoundary) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
 
-      // Selama animasi perpindahan baris, tahan wheel agar input cepat
-      // tidak membuat urutan slide terlewat.
+        if (boundaryLocked.current) return;
+        boundaryLocked.current = true;
+
+        const target = document.getElementById(direction > 0 ? "journey" : "home");
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+
+        window.setTimeout(() => {
+          boundaryLocked.current = false;
+        }, 1000);
+        return;
+      }
+
       event.preventDefault();
       event.stopImmediatePropagation();
 
       if (locked.current) return;
 
-      // Kunci posisi section tepat di viewport saat mulai/lanjut membaca.
       if (Math.abs(bounds.top) > 1) {
         window.scrollTo({ top: window.scrollY + bounds.top, behavior: "auto" });
       }
