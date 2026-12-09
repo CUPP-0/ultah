@@ -62,32 +62,43 @@ function LetterSequence() {
 
   useEffect(() => {
     function lockPageScroll(event) {
-      if (isComplete || event.deltaY <= 0) return;
+      if (Math.abs(event.deltaY) < 1) return;
 
       const section = document.getElementById("wishes");
       if (!section) return;
 
       const bounds = section.getBoundingClientRect();
-      // Mulai mengunci saat section surat memasuki area tengah layar,
-      // lalu rapatkan posisinya ke atas agar tidak bisa terlewat.
       const sectionIsEngaged =
         bounds.top < window.innerHeight && bounds.bottom > 0;
 
       if (!sectionIsEngaged) return;
 
+      const direction = event.deltaY > 0 ? 1 : -1;
+      const canMoveDown = direction > 0 && activeLine < letterLines.length - 1;
+      const canMoveUp = direction < 0 && activeLine > 0;
+
+      // Di baris pertama/terakhir, lepaskan scroll agar halaman bisa
+      // berpindah ke section sebelumnya/berikutnya secara normal.
+      if (!canMoveDown && !canMoveUp) return;
+
+      // Selama animasi perpindahan baris, tahan wheel agar input cepat
+      // tidak membuat urutan slide terlewat.
       event.preventDefault();
       event.stopImmediatePropagation();
 
+      if (locked.current) return;
+
+      // Kunci posisi section tepat di viewport saat mulai/lanjut membaca.
       if (Math.abs(bounds.top) > 1) {
         window.scrollTo({ top: window.scrollY + bounds.top, behavior: "auto" });
       }
 
-      moveLine(1);
+      moveLine(direction);
     }
 
     window.addEventListener("wheel", lockPageScroll, { passive: false, capture: true });
     return () => window.removeEventListener("wheel", lockPageScroll, true);
-  }, [activeLine, isComplete]);
+  }, [activeLine]);
 
   return (
     <div className={`letter-sequence ${isComplete ? "is-complete" : "is-locked"}`}
