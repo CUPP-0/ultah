@@ -1,0 +1,152 @@
+"use client";
+
+import { useState } from "react";
+import { motion } from "framer-motion";
+import confetti from "canvas-confetti";
+import {
+  ArrowDown, ArrowUpRight, Heart, Sparkles, Gift, Star,
+  Music2, Infinity, PartyPopper, Camera, MoonStar
+} from "lucide-react";
+
+const photos = [
+  { src: "https://images.unsplash.com/photo-1530103862676-de8c9deBAD1?auto=format&fit=crop&w=700&q=85", note: "the little moments", className: "photo-a" },
+  { src: "https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=700&q=85", note: "your happy days", className: "photo-b" },
+  { src: "https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=700&q=85", note: "a day to remember", className: "photo-c" },
+  { src: "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?auto=format&fit=crop&w=700&q=85", note: "always celebrating you", className: "photo-d" },
+];
+
+const memories = [
+  { date: "THE BEGINNING", title: "The day it started", text: "Dari hal sederhana, ternyata ada cerita indah yang pelan-pelan tumbuh.", image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=85", tag: "01 / FIRST CHAPTER" },
+  { date: "LITTLE MOMENTS", title: "The moments in between", text: "Obrolan random, tawa kecil, dan momen yang mungkin terlihat biasa bagi orang lain.", image: "https://images.unsplash.com/photo-1527529482837-4698179dc6ce?auto=format&fit=crop&w=1000&q=85", tag: "02 / THE LITTLE THINGS" },
+  { date: "GROWING TOGETHER", title: "A thousand memories", text: "Banyak hal sudah dilewati. Semoga selalu ada ruang untuk cerita-cerita baru.", image: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1000&q=85", tag: "03 / MORE TO COME" },
+  { date: "RIGHT NOW", title: "And here we are", text: "Satu halaman baru dimulai hari ini. Happy birthday, and keep shining.", image: "https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=1000&q=85", tag: "04 / TODAY & ALWAYS" },
+];
+
+const reveal = {
+  hidden: { opacity: 0, y: 48 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.85, ease: [0.22, 1, 0.36, 1] } },
+};
+
+function SectionLabel({ children }) {
+  return <span className="section-label"><i />{children}</span>;
+}
+
+export default function BirthdayPage() {
+  const [opened, setOpened] = useState(false);
+  const [musicOn, setMusicOn] = useState(false);
+
+  function openGift() {
+    if (opened) return;
+    setOpened(true);
+    confetti({ particleCount: 150, spread: 85, startVelocity: 38, origin: { y: 0.62 }, colors: ["#fff7e8", "#d8b77a", "#f4a6a6", "#ffffff"] });
+  }
+
+  return (
+    <main className="site-shell">
+      <div className="grain" aria-hidden="true" />
+      <div className="ambient ambient-one" />
+      <div className="ambient ambient-two" />
+      <div className="star-field" aria-hidden="true">
+        {Array.from({ length: 42 }).map((_, i) => <span key={i} style={{ left: `${(i * 43) % 100}%`, top: `${(i * 61) % 100}%`, animationDelay: `${(i % 8) * .45}s` }}>✦</span>)}
+      </div>
+
+      <header className="nav">
+        <a href="#home" className="brand"><span className="brand-mark"><Heart size={13} fill="currentColor" /></span> A LITTLE SOMETHING</a>
+        <div className="nav-right"><span>MADE WITH LOVE · 2026</span><a href="#wishes" aria-label="Go to wishes"><ArrowUpRight size={18} /></a></div>
+      </header>
+
+      <section className="hero" id="home">
+        <div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" />
+        <motion.div className="hero-copy" initial="hidden" animate="visible" variants={reveal}>
+          <div className="eyebrow"><Sparkles size={14} /> TODAY IS YOUR DAY <Sparkles size={14} /></div>
+          <h1>Happy<br /><em>Birthday</em><span className="hero-dot">.</span></h1>
+          <p className="hero-description">A little celebration for someone<br />who makes ordinary days feel special.</p>
+          <a className="discover-link" href="#wishes"><span className="discover-icon"><ArrowDown size={15} /></span> SCROLL TO DISCOVER</a>
+        </motion.div>
+
+        {photos.map((photo, i) => (
+          <motion.figure key={photo.className} className={`polaroid ${photo.className}`}
+            initial={{ opacity: 0, scale: .65, rotate: 0 }}
+            animate={{ opacity: 1, scale: 1, rotate: i % 2 ? 8 : -8, y: [0, -13, 0] }}
+            transition={{ opacity: { delay: .55 + i * .16, duration: .7 }, scale: { delay: .55 + i * .16, duration: .7 }, y: { duration: 5 + i, repeat: Infinity, ease: "easeInOut" } }}>
+            <img src={photo.src} alt="Birthday celebration memory" />
+            <figcaption>{photo.note} <span>♡</span></figcaption>
+          </motion.figure>
+        ))}
+        <div className="hero-side-note">A DAY WORTH<br />REMEMBERING <span>✳</span></div>
+        <div className="hero-bottom"><span>01 — A SPECIAL DAY</span><span>SCROLL DOWN ↓</span><span>WITH ALL MY HEART ♡</span></div>
+      </section>
+
+      <section className="wishes section-wrap" id="wishes">
+        <motion.div className="section-intro" variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+          <SectionLabel>01 — A NOTE FROM ME</SectionLabel>
+          <h2>Some words,<br /><em>just for you.</em></h2>
+          <p>Not everything can be captured in a photograph. Some things are better said from the heart.</p>
+        </motion.div>
+        <motion.article className="letter" variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+          <div className="letter-top"><span>✳ A LETTER FOR YOU</span><Heart size={19} /></div>
+          <div className="letter-body">
+            <p className="letter-greeting">Dear you,</p>
+            <p>Selamat ulang tahun! Hari ini adalah hari spesial, dan aku berharap kamu bisa merasakan betapa berharganya dirimu.</p>
+            <p>Terima kasih sudah menjadi dirimu sendiri. Terima kasih untuk setiap cerita, tawa, dan momen kecil yang tanpa sadar menjadi kenangan berharga.</p>
+            <p>Semoga di umur yang baru ini, hal-hal baik semakin dekat denganmu. Semoga sehat selalu, dimudahkan setiap langkahnya, dikelilingi orang-orang tulus, dan semua impian yang kamu simpan satu per satu bisa terwujud.</p>
+            <p>Kalau suatu hari terasa berat, semoga kamu selalu ingat bahwa kamu sudah sejauh ini. Jangan lupa bahagia, jangan terlalu keras pada diri sendiri, dan teruslah bersinar dengan caramu sendiri.</p>
+            <p className="letter-last">You deserve all the beautiful things in this world. Happy birthday! ♡</p>
+          </div>
+          <div className="letter-sign"><span>with love,</span><strong>Someone who cares about you.</strong><Heart size={17} fill="currentColor" /></div>
+          <span className="letter-stamp">FOR<br />YOU</span>
+        </motion.article>
+      </section>
+
+      <section className="journey section-wrap" id="journey">
+        <motion.div className="section-intro centered" variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+          <SectionLabel>02 — THE STORY SO FAR</SectionLabel>
+          <h2>Collected<br /><em>moments.</em></h2>
+          <p>Every chapter, every laugh, every little thing.<br />A timeline of memories worth keeping.</p>
+        </motion.div>
+        <div className="timeline">
+          <div className="timeline-line" />
+          {memories.map((memory, i) => (
+            <motion.article className={`memory-row ${i % 2 ? "reverse" : ""}`} key={memory.title} variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true, amount: .2 }}>
+              <div className="memory-photo-wrap">
+                <div className="memory-photo"><img src={memory.image} alt={memory.title} /><span className="photo-corner">✳</span></div>
+                <span className="memory-index">{memory.tag}</span>
+              </div>
+              <div className="memory-copy"><span className="memory-date">{memory.date}</span><h3>{memory.title}</h3><p>{memory.text}</p><span className="memory-heart"><Heart size={15} /> A MOMENT TO KEEP</span></div>
+              <span className="timeline-node">{String(i + 1).padStart(2, "0")}</span>
+            </motion.article>
+          ))}
+        </div>
+        <div className="timeline-end"><Infinity size={28} /><span>THE STORY CONTINUES...</span></div>
+      </section>
+
+      <section className="gift-section section-wrap" id="gift">
+        <motion.div className="gift-inner" variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+          <div className="gift-spark gift-spark-a">✳</div><div className="gift-spark gift-spark-b">✦</div>
+          <SectionLabel>03 — ONE LAST SURPRISE</SectionLabel>
+          <h2>A little gift<br /><em>for you.</em></h2>
+          <p>There is one more thing waiting for you.<br />Go ahead, open it. You deserve a surprise.</p>
+          <motion.button className={`gift-button ${opened ? "is-open" : ""}`} onClick={openGift} whileHover={!opened ? { scale: 1.06, rotate: 2 } : {}} whileTap={!opened ? { scale: .95 } : {}} aria-label="Open your birthday gift">
+            {opened ? <motion.div initial={{ scale: 0, rotate: -35 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 170 }}><Sparkles size={75} /></motion.div> : <div className="gift-art"><Gift size={82} strokeWidth={1} /><span>OPEN ME</span></div>}
+          </motion.button>
+          {opened ? <motion.div className="gift-reveal" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}><PartyPopper size={22} /><h3>One wish, just for you.</h3><p>Semoga tahun ini membawa lebih banyak alasan untuk tersenyum, lebih banyak kesempatan untuk tumbuh, dan lebih banyak hal indah yang tidak pernah kamu duga. Keep shining. ♡</p></motion.div> : <span className="gift-hint">TAP THE BOX TO REVEAL YOUR SURPRISE</span>}
+        </motion.div>
+      </section>
+
+      <section className="ending section-wrap" id="thankyou">
+        <motion.div className="ending-content" variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+          <div className="ending-icon"><Heart size={24} fill="currentColor" /></div>
+          <SectionLabel>04 — UNTIL THE NEXT CHAPTER</SectionLabel>
+          <h2>Thank<br /><em>you.</em></h2>
+          <p>For being you. For all the memories.<br />And for all the beautiful moments still waiting ahead.</p>
+          <div className="ending-stars"><Star size={13} /><Heart size={14} fill="currentColor" /><Star size={13} /></div>
+          <span className="ending-sign">THIS LITTLE PAGE IS YOURS, ALWAYS.</span>
+          <a href="#home" className="back-top">BACK TO THE BEGINNING <ArrowUpRight size={15} /></a>
+        </motion.div>
+      </section>
+
+      <footer className="footer"><span>© A LITTLE SOMETHING</span><span>DESIGNED WITH <Heart size={11} fill="currentColor" /> FOR YOU</span><span>END OF PAGE · BEGINNING OF MORE</span></footer>
+      <button className="music-toggle" onClick={() => setMusicOn(!musicOn)} aria-label="Toggle music indicator"><Music2 size={16} /><span>{musicOn ? "MUSIC ON" : "MUSIC OFF"}</span><i className={musicOn ? "playing" : ""} /></button>
+    </main>
+  );
+}
