@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import confetti from "canvas-confetti";
 import {
   ArrowDown, ArrowUpRight, Heart, Sparkles, Gift, Star,
@@ -22,7 +22,72 @@ const memories = [
   { date: "RIGHT NOW", title: "And here we are", text: "Satu halaman baru dimulai hari ini. Happy birthday, and keep shining.", image: "https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=1000&q=85", tag: "04 / TODAY & ALWAYS" },
 ];
 
-const reveal = {
+
+const letterLines = [
+  "Selamat ulang tahun! Hari ini adalah hari spesial, dan aku berharap kamu bisa merasakan betapa berharganya dirimu.",
+  "Terima kasih sudah menjadi dirimu sendiri.",
+  "Terima kasih untuk setiap cerita, tawa, dan momen kecil yang tanpa sadar menjadi kenangan berharga.",
+  "Semoga di umur yang baru ini, hal-hal baik semakin dekat denganmu.",
+  "Semoga sehat selalu, dimudahkan setiap langkahnya, dan dikelilingi orang-orang tulus.",
+  "Semoga semua impian yang kamu simpan satu per satu bisa terwujud.",
+  "Kalau suatu hari terasa berat, semoga kamu selalu ingat bahwa kamu sudah sejauh ini.",
+  "Jangan lupa bahagia, jangan terlalu keras pada diri sendiri, dan teruslah bersinar dengan caramu sendiri.",
+  "You deserve all the beautiful things in this world.",
+  "Happy birthday! ♡",
+];
+
+function LetterSequence() {
+  const [activeLine, setActiveLine] = useState(0);
+  const locked = useRef(false);
+  const touchStart = useRef(null);
+
+  function moveLine(direction) {
+    if (locked.current) return;
+    const next = activeLine + direction;
+    if (next < 0 || next >= letterLines.length) return;
+    locked.current = true;
+    setActiveLine(next);
+    window.setTimeout(() => { locked.current = false; }, 720);
+  }
+
+  function handleWheel(event) {
+    if ((event.deltaY > 0 && activeLine < letterLines.length - 1) || (event.deltaY < 0 && activeLine > 0)) {
+      event.preventDefault();
+      moveLine(event.deltaY > 0 ? 1 : -1);
+    }
+  }
+
+  function handleTouchEnd(event) {
+    if (touchStart.current === null) return;
+    const distance = touchStart.current - event.changedTouches[0].clientY;
+    if (Math.abs(distance) > 35) moveLine(distance > 0 ? 1 : -1);
+    touchStart.current = null;
+  }
+
+  return (
+    <div className="letter-sequence" onWheel={handleWheel}
+      onTouchStart={(event) => { touchStart.current = event.touches[0].clientY; }}
+      onTouchEnd={handleTouchEnd}>
+      <div className="letter-step-count">{String(activeLine + 1).padStart(2, "0")} <span>/ {String(letterLines.length).padStart(2, "0")}</span></div>
+      <div className="letter-stage" aria-live="polite">
+        <AnimatePresence mode="wait">
+          <motion.p key={activeLine} className={activeLine === letterLines.length - 1 ? "letter-last" : ""}
+            initial={{ opacity: 0, y: 35, filter: "blur(5px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, y: -25, filter: "blur(4px)" }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}>
+            {letterLines[activeLine]}
+          </motion.p>
+        </AnimatePresence>
+      </div>
+      <div className="letter-progress" aria-hidden="true">
+        {letterLines.map((_, index) => <span key={index} className={index <= activeLine ? "active" : ""} />)}
+      </div>
+      <span className="letter-scroll-hint">{activeLine === letterLines.length - 1 ? "YOU'VE READ IT ALL ♡" : "SCROLL DOWN FOR THE NEXT LINE ↓"}</span>
+    </div>
+  );
+}
+\nconst reveal = {
   hidden: { opacity: 0, y: 48 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.85, ease: [0.22, 1, 0.36, 1] } },
 };
@@ -85,15 +150,7 @@ export default function BirthdayPage() {
         </motion.div>
         <motion.article className="letter" variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true }}>
           <div className="letter-top"><span>✳ A LETTER FOR YOU</span><Heart size={19} /></div>
-          <div className="letter-body">
-            <p className="letter-greeting">Dear you,</p>
-            <p>Selamat ulang tahun! Hari ini adalah hari spesial, dan aku berharap kamu bisa merasakan betapa berharganya dirimu.</p>
-            <p>Terima kasih sudah menjadi dirimu sendiri. Terima kasih untuk setiap cerita, tawa, dan momen kecil yang tanpa sadar menjadi kenangan berharga.</p>
-            <p>Semoga di umur yang baru ini, hal-hal baik semakin dekat denganmu. Semoga sehat selalu, dimudahkan setiap langkahnya, dikelilingi orang-orang tulus, dan semua impian yang kamu simpan satu per satu bisa terwujud.</p>
-            <p>Kalau suatu hari terasa berat, semoga kamu selalu ingat bahwa kamu sudah sejauh ini. Jangan lupa bahagia, jangan terlalu keras pada diri sendiri, dan teruslah bersinar dengan caramu sendiri.</p>
-            <p className="letter-last">You deserve all the beautiful things in this world. Happy birthday! ♡</p>
-          </div>
-          <div className="letter-sign"><span>with love,</span><strong>Someone who cares about you.</strong><Heart size={17} fill="currentColor" /></div>
+          <LetterSequence />\n          <div className="letter-sign"><span>with love,</span><strong>Someone who cares about you.</strong><Heart size={17} fill="currentColor" /></div>
           <span className="letter-stamp">FOR<br />YOU</span>
         </motion.article>
       </section>
