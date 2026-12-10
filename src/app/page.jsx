@@ -153,6 +153,59 @@ function SectionLabel({ children }) {
 export default function BirthdayPage() {
   const [opened, setOpened] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
+  const [activeMemory, setActiveMemory] = useState(0);
+  const journeyLocked = useRef(false);
+  const journeyBoundaryLocked = useRef(false);
+  const journeyTouchStart = useRef(null);
+
+  function moveMemory(direction) {
+    const next = activeMemory + direction;
+    if (next < 0 || next >= memories.length) {
+      if (journeyBoundaryLocked.current) return;
+      journeyBoundaryLocked.current = true;
+      const target = document.getElementById(direction > 0 ? "gift" : "wishes");
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.setTimeout(() => { journeyBoundaryLocked.current = false; }, 1000);
+      return;
+    }
+
+    if (journeyLocked.current) return;
+    journeyLocked.current = true;
+    setActiveMemory(next);
+    window.setTimeout(() => { journeyLocked.current = false; }, 700);
+  }
+
+  useEffect(() => {
+    function handleJourneyWheel(event) {
+      if (Math.abs(event.deltaY) < 1) return;
+      const section = document.getElementById("journey");
+      if (!section) return;
+
+      const bounds = section.getBoundingClientRect();
+      const sectionIsEngaged =
+        bounds.top < window.innerHeight * 0.35 &&
+        bounds.bottom > window.innerHeight * 0.65;
+      if (!sectionIsEngaged) return;
+
+      event.preventDefault();
+      event.stopImmediatePropagation();
+
+      if (Math.abs(bounds.top) > 2 && bounds.top > 0) {
+        window.scrollTo({ top: window.scrollY + bounds.top, behavior: "auto" });
+      }
+      moveMemory(event.deltaY > 0 ? 1 : -1);
+    }
+
+    window.addEventListener("wheel", handleJourneyWheel, { passive: false, capture: true });
+    return () => window.removeEventListener("wheel", handleJourneyWheel, true);
+  }, [activeMemory]);
+
+  function handleJourneyTouchEnd(event) {
+    if (journeyTouchStart.current === null) return;
+    const distance = journeyTouchStart.current - event.changedTouches[0].clientY;
+    if (Math.abs(distance) > 35) moveMemory(distance > 0 ? 1 : -1);
+    journeyTouchStart.current = null;
+  }
 
   function openGift() {
     if (opened) return;
@@ -208,7 +261,12 @@ export default function BirthdayPage() {
         </motion.article>
       </section>
 
-      <section className="journey section-wrap" id="journey">
+      <section
+        className="journey section-wrap"
+        id="journey"
+        onTouchStart={(event) => { journeyTouchStart.current = event.touches[0].clientY; }}
+        onTouchEnd={handleJourneyTouchEnd}
+      >
         <motion.div className="section-intro centered" variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true }}>
           <SectionLabel>02 — THE STORY SO FAR</SectionLabel>
           <h2>Collected<br /><em>moments.</em></h2>
@@ -216,18 +274,39 @@ export default function BirthdayPage() {
         </motion.div>
         <div className="timeline">
           <div className="timeline-line" />
-          {memories.map((memory, i) => (
-            <motion.article className={`memory-row ${i % 2 ? "reverse" : ""}`} key={memory.title} variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true, amount: .2 }}>
+          <AnimatePresence mode="wait">
+            <motion.article
+              key={activeMemory}
+              className={`memory-row ${activeMemory % 2 ? "reverse" : ""}`}
+              variants={reveal}
+              initial={{ opacity: 0, y: 35 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -25 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            >
               <div className="memory-photo-wrap">
-                <div className="memory-photo"><img src={memory.image} alt={memory.title} /><span className="photo-corner">✳</span></div>
-                <span className="memory-index">{memory.tag}</span>
+                <div className="memory-photo"><img src={memories[activeMemory].image} alt={memories[activeMemory].title} /><span className="photo-corner">✳</span></div>
+                <span className="memory-index">{memories[activeMemory].tag}</span>
               </div>
-              <div className="memory-copy"><span className="memory-date">{memory.date}</span><h3>{memory.title}</h3><p>{memory.text}</p><span className="memory-heart"><Heart size={15} /> A MOMENT TO KEEP</span></div>
-              <span className="timeline-node">{String(i + 1).padStart(2, "0")}</span>
+              <div className="memory-copy">
+                <span className="memory-date">{memories[activeMemory].date}</span>
+                <h3>{memories[activeMemory].title}</h3>
+                <p>{memories[activeMemory].text}</p>
+                <span className="memory-heart"><Heart size={15} /> A MOMENT TO KEEP</span>
+              </div>
+              <span className="timeline-node">{String(activeMemory + 1).padStart(2, "0")}</span>
             </motion.article>
-          ))}
+          </AnimatePresence>
         </div>
-        <div className="timeline-end"><Infinity size={28} /><span>THE STORY CONTINUES...</span></div>
+        <div className="journey-progress">
+          <div className="journey-progress-count">{String(activeMemory + 1).padStart(2, "0")} <span>/ {String(memories.length).padStart(2, "0")}</span></div>
+          <div className="journey-progress-track">
+            {memories.map((memory, index) => <span key={memory.title} className={index <= activeMemory ? "active" : ""} />)}
+          </div>
+          <span className="journey-scroll-hint">
+            {activeMemory === memories.length - 1 ? "STORY COMPLETE — SCROLL TO CONTINUE ↓" : "SCROLL DOWN — NEXT MEMORY ↓"}
+          </span>
+        </div>
       </section>
 
       <section className="gift-section section-wrap" id="gift">
